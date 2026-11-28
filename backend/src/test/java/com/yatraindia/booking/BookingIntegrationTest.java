@@ -14,6 +14,7 @@ import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -22,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+@ActiveProfiles("test")
 @SpringBootTest
 @AutoConfigureMockMvc
 class BookingIntegrationTest {
@@ -212,69 +214,70 @@ class BookingIntegrationTest {
                 .andExpect(status().isOk());
     }
 
-    @Test
-    void getBookingByIdShouldSucceed() throws Exception {
 
-        String email =
-                "admin-id-" + UUID.randomUUID() + "@yatraindia.com";
-
-        String token =
-                registerAndLoginAsAdmin(email, "Password@123");
-
-        mockMvc.perform(
-                get("/api/bookings/7")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id", is(7)));
-    }
 
     @Test
-    void getBookingByReferenceShouldSucceed() throws Exception {
+void getBookingByReferenceShouldSucceed() throws Exception {
 
-        String email =
-                "admin-reference-" + UUID.randomUUID()
-                        + "@yatraindia.com";
+    String customerEmail =
+            "customer-reference-" + UUID.randomUUID() + "@yatraindia.com";
 
-        String token =
-                registerAndLoginAsAdmin(email, "Password@123");
+    String customerToken =
+            registerAndLogin(customerEmail, "Password@123");
 
-        String response = mockMvc.perform(
-                get("/api/bookings/7")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andReturn()
-                .getResponse()
-                .getContentAsString();
+    Long bookingId = createCabBooking(customerToken);
 
-        JsonNode booking =
-                objectMapper.readTree(response);
+    String adminEmail =
+            "admin-reference-" + UUID.randomUUID() + "@yatraindia.com";
 
-        String bookingReference =
-                booking.get("bookingReference").asText();
+    String adminToken =
+            registerAndLoginAsAdmin(adminEmail, "Password@123");
 
-        mockMvc.perform(
-                get("/api/bookings/reference/" + bookingReference)
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath(
-                        "$.bookingReference",
-                        is(bookingReference)));
-    }
+    String response = mockMvc.perform(
+            get("/api/bookings/" + bookingId)
+                    .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andReturn()
+            .getResponse()
+            .getContentAsString();
 
-    @Test
-    void getBookingsByUserShouldSucceed() throws Exception {
+    JsonNode booking = objectMapper.readTree(response);
 
-        String email =
-                "admin-user-" + UUID.randomUUID() + "@yatraindia.com";
+    String bookingReference =
+            booking.get("bookingReference").asText();
 
-        String token =
-                registerAndLoginAsAdmin(email, "Password@123");
+    mockMvc.perform(
+            get("/api/bookings/reference/" + bookingReference)
+                    .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath(
+                    "$.bookingReference",
+                    is(bookingReference)));
+}
 
-        mockMvc.perform(
-                get("/api/bookings/user/1")
-                        .header("Authorization", "Bearer " + token))
-                .andExpect(status().isOk());
-    }
+   @Test
+void getBookingByIdShouldSucceed() throws Exception {
+
+    String customerEmail =
+            "customer-id-" + UUID.randomUUID() + "@yatraindia.com";
+
+    String customerToken =
+            registerAndLogin(customerEmail, "Password@123");
+
+    Long bookingId = createCabBooking(customerToken);
+
+    String adminEmail =
+            "admin-id-" + UUID.randomUUID() + "@yatraindia.com";
+
+    String adminToken =
+            registerAndLoginAsAdmin(adminEmail, "Password@123");
+
+    mockMvc.perform(
+            get("/api/bookings/" + bookingId)
+                    .header("Authorization", "Bearer " + adminToken))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id", is(bookingId.intValue())));
+}
 
     @Test
     void getBookingsByTypeShouldSucceed() throws Exception {

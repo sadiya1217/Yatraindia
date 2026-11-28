@@ -27,3 +27,13 @@ button {
 a {
     color: inherit;
 }
+
+html {
+    overflow-y: auto;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+body {
+    overflow-x: hidden;
+}

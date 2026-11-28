@@ -18,5 +18,11 @@ public interface DestinationRepository
 
     List<Destination> findByNameContainingIgnoreCase(String name);
 
+List<Destination> findByNameContainingIgnoreCaseAndStatus(
+        String name,
+        String status
+);
+
+
     boolean existsBySlug(String slug);
 }

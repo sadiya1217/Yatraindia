@@ -20,12 +20,10 @@ public class DestinationService {
     }
 
     public List<Destination> getAllActiveDestinations() {
-
         return destinationRepository.findByStatus("ACTIVE");
     }
 
     public Destination getDestinationById(Long id) {
-
         return destinationRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
@@ -33,24 +31,26 @@ public class DestinationService {
     }
 
     public Destination getDestinationBySlug(String slug) {
-
         return destinationRepository.findBySlug(slug)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "Destination not found with slug: " + slug));
     }
 
-    public List<Destination> getDestinationsByState(
-            String state) {
-
-        return destinationRepository
-                .findByStateIgnoreCase(state);
+    public List<Destination> getDestinationsByState(String state) {
+        return destinationRepository.findByStateIgnoreCase(state);
     }
 
-    public List<Destination> searchDestinations(
-            String name) {
+    public List<Destination> searchDestinations(String name) {
+
+        if (name == null || name.trim().length() < 2) {
+            return List.of();
+        }
 
         return destinationRepository
-                .findByNameContainingIgnoreCase(name);
+                .findByNameContainingIgnoreCaseAndStatus(
+                        name.trim(),
+                        "ACTIVE"
+                );
     }
 }

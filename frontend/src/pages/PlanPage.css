@@ -1,0 +1,100 @@
+
+.plan-page {
+    min-height: 75vh;
+    padding: 75px 6%;
+    background: #f7f5ef;
+}
+
+.plan-hero {
+    max-width: 850px;
+    margin: 0 auto 55px;
+    text-align: center;
+}
+
+.plan-eyebrow {
+    color: #a87924;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 3px;
+}
+
+.plan-hero h1 {
+    margin: 18px 0;
+    color: #10294a;
+    font-family: Georgia, serif;
+    font-size: clamp(30px, 4vw, 44px);
+    line-height: 1.2;
+}
+
+.plan-hero p {
+    color: #647184;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+.plan-services {
+    max-width: 1150px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.plan-card {
+    min-height: 260px;
+    padding: 32px 27px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-decoration: none;
+    background: white;
+    border: 1px solid #e5dfd1;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(16, 41, 74, 0.07);
+    transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.plan-card:hover {
+    transform: translateY(-7px);
+    box-shadow: 0 16px 35px rgba(16, 41, 74, 0.13);
+}
+
+.plan-icon {
+    font-size: 38px;
+    margin-bottom: 20px;
+}
+
+.plan-card h2 {
+    color: #10294a;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    margin: 0 0 12px;
+}
+
+.plan-card p {
+    color: #647184;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 20px;
+}
+
+.plan-card strong {
+    margin-top: auto;
+    color: #a87924;
+    font-size: 14px;
+}
+
+@media (max-width: 760px) {
+    .plan-page {
+        padding: 50px 18px;
+    }
+
+    .plan-services {
+        grid-template-columns: 1fr;
+        gap: 18px;
+    }
+
+    .plan-card {
+        min-height: 220px;
+    }
+}

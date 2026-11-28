@@ -10,6 +10,9 @@ import CabsPage from "./pages/CabsPage";
 import CabDetailsPage from "./pages/CabDetailsPage";
 import MyTripsPage from "./pages/MyTripsPage";
 import LoginPage from "./pages/LoginPage";
+import RegisterPage from "./pages/RegisterPage";
+import PlanPage from "./pages/PlanPage";
+
 
 function App() {
     return (
@@ -20,7 +23,7 @@ function App() {
 
                     <nav className="nav-links">
                         <a href="/">Discover</a>
-                        <a href="#plan">Plan</a>
+                        <Link to="/plan">Plan</Link>
                         <a href="#book">Book</a>
                         <a href="#assist">Travel Assist</a>
                         <Link to="/my-trips">My Trips</Link>
@@ -29,6 +32,7 @@ function App() {
                     <Link to="/login" className="login-btn">
                         Login
                     </Link>
+                    <Link to="/plan">Plan</Link>
                 </header>
 
                 <Routes>
@@ -51,6 +55,8 @@ function App() {
                         path="/destinations/:id"
                         element={<DestinationDetailsPage />}
                     />
+                    <Route path="/plan" element={<PlanPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
 
                 </Routes>
 

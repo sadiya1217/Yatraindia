@@ -31,3 +31,14 @@ Thumbs.db
 node_modules/
 dist/
 build/
+
+# Local backups and temporary files
+*.bak
+*.backup
+backups/
+startup-error.txt
+startup-v*-error.txt
+V5-migration-evidence.png
+
+# Local test and diagnostic output
+*.tmp
