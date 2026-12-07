@@ -7,8 +7,7 @@ import "./CabBookingPage.css";
 function CabBookingPage() {
     const { id } = useParams();
     const navigate = useNavigate();
-    const { user } = useAuth();
-
+    const { token } = useAuth();
     const [cab, setCab] = useState(null);
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("");
@@ -21,7 +20,6 @@ function CabBookingPage() {
         pickupTime: "",
         passengers: 1,
     });
-
     useEffect(() => {
         const loadCab = async () => {
             try {
@@ -36,7 +34,6 @@ function CabBookingPage() {
 
         loadCab();
     }, [id]);
-
     const handleChange = (event) => {
         const { name, value } = event.target;
 
@@ -45,12 +42,17 @@ function CabBookingPage() {
             [name]: value,
         }));
     };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
 
         setMessage("");
         setError("");
+
+        if (!token) {
+            setError("Please log in before booking a cab.");
+            navigate("/login");
+            return;
+        }
 
         try {
             const bookingReference = `CAB-${Date.now()}`;
@@ -58,29 +60,33 @@ function CabBookingPage() {
             const checkIn =
                 `${formData.travelDate}T${formData.pickupTime}:00`;
 
-                        await apiClient("/api/bookings", {
+            const bookingData = {
+                bookingReference,
+                bookingType: "CAB",
+                serviceId: Number(id),
+                checkIn,
+                checkOut: null,
+                pickupLocation: formData.pickupLocation.trim(),
+                dropLocation: formData.dropLocation.trim(),
+                passengers: Number(formData.passengers),
+            };
+
+            await apiClient("/api/bookings", {
                 method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
                 body: JSON.stringify(bookingData),
             });
-const bookingData = {
-    bookingReference,
-    bookingType: "CAB",
-    serviceId: Number(id),
-    checkIn,
-    checkOut: null,
-    pickupLocation: formData.pickupLocation,
-    dropLocation: formData.dropLocation,
-    passengers: Number(formData.passengers),
-};
 
             setMessage(
                 `Cab booked successfully. Booking reference: ${bookingReference}`
             );
         } catch (err) {
-            setError("Unable to create cab booking.");
+            setError("Unable to create cab booking. Please try again.");
         }
     };
-
     if (loading) {
         return <p>Loading booking page...</p>;
     }
@@ -109,93 +115,61 @@ const bookingData = {
                 <form onSubmit={handleSubmit}>
                     <div className="booking-field">
                         <label>Pickup Location</label>
-                        <input
-                            type="text"
-                            name="pickupLocation"
+                        <input type="text" name="pickupLocation"
                             placeholder="Enter pickup location"
                             value={formData.pickupLocation}
-                            onChange={handleChange}
-                            required
-                        />
+                            onChange={handleChange} required />
                     </div>
 
                     <div className="booking-field">
                         <label>Drop Location</label>
-                        <input
-                            type="text"
-                            name="dropLocation"
+                        <input type="text" name="dropLocation"
                             placeholder="Enter drop location"
                             value={formData.dropLocation}
-                            onChange={handleChange}
-                            required
-                        />
+                            onChange={handleChange} required />
                     </div>
 
                     <div className="booking-field">
                         <label>Travel Date</label>
-                        <input
-                            type="date"
-                            name="travelDate"
+                        <input type="date" name="travelDate"
                             value={formData.travelDate}
-                            onChange={handleChange}
-                            required
-                        />
+                            onChange={handleChange} required />
                     </div>
 
                     <div className="booking-field">
                         <label>Pickup Time</label>
-                        <input
-                            type="time"
-                            name="pickupTime"
+                        <input type="time" name="pickupTime"
                             value={formData.pickupTime}
-                            onChange={handleChange}
-                            required
-                        />
+                            onChange={handleChange} required />
                     </div>
 
                     <div className="booking-field">
                         <label>Passengers</label>
-                        <input
-                            type="number"
-                            name="passengers"
-                            min="1"
-                            max={cab.seatingCapacity}
+                        <input type="number" name="passengers"
+                            min="1" max={cab.seatingCapacity}
                             value={formData.passengers}
-                            onChange={handleChange}
-                            required
-                        />
+                            onChange={handleChange} required />
                     </div>
 
-                    <button
-                        className="confirm-booking-button"
-                        type="submit"
-                    >
+                    <button className="confirm-booking-button" type="submit">
                         Confirm Booking
                     </button>
                 </form>
 
                 {message && (
-                    <div className="booking-success">
-                        {message}
-                    </div>
+                    <div className="booking-success">{message}</div>
                 )}
 
                 {error && (
-                    <div className="booking-error">
-                        {error}
-                    </div>
+                    <div className="booking-error">{error}</div>
                 )}
 
-                <button
-                    className="back-button"
-                    type="button"
-                    onClick={() => navigate(`/cabs/${cab.id}`)}
-                >
+                <button className="back-button" type="button"
+                    onClick={() => navigate(`/cabs/${cab.id}`)}>
                     Back to Cab Details
                 </button>
             </div>
         </div>
     );
 }
-
 export default CabBookingPage;

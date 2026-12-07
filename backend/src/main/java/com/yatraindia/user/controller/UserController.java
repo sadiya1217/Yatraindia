@@ -41,6 +41,7 @@ public class UserController {
         response.put("email", user.getEmail());
         response.put("phone",
                 user.getPhone() == null ? "" : user.getPhone());
+                response.put("preferredLanguage", user.getPreferredLanguage());
         response.put("role", user.getRole());
         response.put("status", user.getStatus());
         response.put("createdAt", user.getCreatedAt());
@@ -65,6 +66,7 @@ public class UserController {
         response.put("email", user.getEmail());
         response.put("phone",
                 user.getPhone() == null ? "" : user.getPhone());
+        response.put("preferredLanguage", user.getPreferredLanguage());
 
         return ResponseEntity.ok(response);
     }
